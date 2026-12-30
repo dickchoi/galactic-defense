@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>GALACTIC DEFENSE</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>GALACTIC DEFENSE</title><style>
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;height:100dvh;position:fixed;inset:0;overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;display:flex;flex-direction:column;background:linear-gradient(180deg,#8fd8ff,#c9f2e0);color:#3a2b4f;font-family:"Baloo 2","Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Malgun Gothic",system-ui,sans-serif;user-select:none;overflow:hidden}
 header,footer{display:flex;gap:6px;padding:7px;flex-wrap:wrap;justify-content:center;background:linear-gradient(180deg,#fff7e6,#ffe3f1);border-bottom:3px solid #3a2b4f22}
 footer{border-bottom:none;border-top:3px solid #3a2b4f22}
@@ -34,10 +34,17 @@ button:disabled{opacity:.45}
  #over h1{font-size:26px;margin:0}#over{gap:6px}#over button{padding:8px 14px;font-size:13px}
  #heroPanel{max-width:240px;padding:7px 9px;font-size:11px}
 }
+
+#fsBtn{position:absolute;left:8px;top:8px;z-index:30;padding:6px 11px;font-size:12px;background:linear-gradient(180deg,#fff,#dff3ff)}
+#fsTip{display:none;position:fixed;inset:0;z-index:100;background:#3a2b4f88;align-items:center;justify-content:center;padding:20px}
+#fsTip .card{background:#fff;border:3px solid #3a2b4f;border-radius:22px;box-shadow:0 8px 0 #3a2b4f55;max-width:420px;padding:20px 22px;font-weight:700;line-height:1.55;text-align:left}
+#fsTip h2{margin:0 0 10px;font-size:19px}
+#fsTip ol{margin:0 0 14px;padding-left:20px}
+#fsTip button{width:100%;font-size:14px;padding:10px}
 </style></head><body><div id="rotate"><div class="ph">📱</div><div>가로로 돌려주세요</div><small>이 게임은 가로 화면에서 플레이해요</small></div>
 <header><span>광물 <b id="gold"></b></span><span>천안구성초등학교 HP <b id="hp"></b></span><span>웨이브 <b id="wave"></b></span><span>점수 <b id="score"></b></span><span>최고 <b id="best"></b></span></header>
-<main><canvas id="c" width="1280" height="720"></canvas><div id="side"></div><div id="heroPanel"></div>
-<div id="over"><small>핸드폰은 가로로 돌려서 하세요 · 아래 버튼은 옆으로 밀면 더 나옵니다</small><h1 id="title">GALACTIC DEFENSE</h1><div>난이도를 고르세요</div><div><button data-d="normal">일반</button> <button data-d="veteran">베테랑 (기본)</button> <button data-d="nightmare">악몽</button></div><button id="load">이어하기</button></div></main>
+<main><button id="fsBtn" title="전체화면">⛶ 전체화면</button><canvas id="c" width="1280" height="720"></canvas><div id="side"></div><div id="heroPanel"></div>
+<div id="over"><small>핸드폰은 가로로 돌려서 하세요 · 아래 버튼은 옆으로 밀면 더 나옵니다</small><h1 id="title">GALACTIC DEFENSE</h1><div>난이도를 고르세요</div><div><button data-d="normal">일반</button> <button data-d="veteran">베테랑 (기본)</button> <button data-d="nightmare">악몽</button></div><button id="load">이어하기</button></div></main><div id="fsTip"><div class="card"><h2>📱 아이폰 전체화면 방법</h2><ol><li>사파리 아래(또는 위) <b>공유 버튼</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 선택해요</li><li>홈 화면에 생긴 아이콘으로 열면 주소창 없이 전체화면으로 플레이할 수 있어요</li></ol><p>그냥 사파리에서 할 때는 화면을 위로 살짝 밀면 주소창이 작아져요.</p><button id="fsTipClose">알겠어요</button></div></div>
 <footer><button id="start">▶ 웨이브 (Space)</button><button data-t="marine">1 해병 60</button><button data-t="missile">2 미사일 95</button><button data-t="plasma">3 플라스마 125</button>
 <button data-t="flame">4 화염 80</button><button data-t="tank">5 전차 160</button><button data-t="tesla">6 테슬라 140</button><button data-t="stun">7 스턴 150</button><button id="heroBtn">H 영웅 이동</button><span id="shop" style="display:contents"></span>
 <button data-s="q">Q 궤도폭격</button><button data-s="w">W EMP</button><button data-s="e">E 오버클럭</button>
@@ -810,4 +817,23 @@ reset('veteran');over=true;$('over').style.display='flex';
 let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000||0);last=now;
  try{if(!paused){if(S.stop>0)S.stop-=dt;else for(let i=0;i<speed;i++){if(!over)update(dt);life(dt)}}
  draw();hud()}catch(e){console.error(e)}}requestAnimationFrame(loop);
+
+/* 전체화면 버튼 */
+(function(){
+ const btn=document.getElementById('fsBtn'),tip=document.getElementById('fsTip');
+ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ if(standalone)btn.style.display='none';
+ btn.onclick=async()=>{
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}return}
+  const el=document.documentElement;
+  if(el.requestFullscreen&&!isIOS){
+   try{await el.requestFullscreen();if(screen.orientation&&screen.orientation.lock){try{await screen.orientation.lock('landscape')}catch(e){}}return}catch(e){}
+  }
+  tip.style.display='flex';
+ };
+ document.getElementById('fsTipClose').onclick=()=>tip.style.display='none';
+ tip.onclick=e=>{if(e.target===tip)tip.style.display='none'};
+ document.addEventListener('fullscreenchange',()=>{btn.textContent=document.fullscreenElement?'⛶ 전체화면 끄기':'⛶ 전체화면'});
+})();
 </script></body></html>
