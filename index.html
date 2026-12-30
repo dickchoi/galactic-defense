@@ -1,10 +1,10 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GALACTIC DEFENSE</title><style>
-*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#8fd8ff,#c9f2e0);color:#3a2b4f;font-family:"Baloo 2","Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Malgun Gothic",system-ui,sans-serif;user-select:none;overflow:hidden}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>GALACTIC DEFENSE</title><style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;height:100dvh;position:fixed;inset:0;overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;display:flex;flex-direction:column;background:linear-gradient(180deg,#8fd8ff,#c9f2e0);color:#3a2b4f;font-family:"Baloo 2","Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Malgun Gothic",system-ui,sans-serif;user-select:none;overflow:hidden}
 header,footer{display:flex;gap:6px;padding:7px;flex-wrap:wrap;justify-content:center;background:linear-gradient(180deg,#fff7e6,#ffe3f1);border-bottom:3px solid #3a2b4f22}
 footer{border-bottom:none;border-top:3px solid #3a2b4f22}
 header span{background:#fff;border:2.5px solid #3a2b4f;border-radius:999px;padding:3px 12px;font-weight:800;box-shadow:0 3px 0 #3a2b4f33}
 header b{color:#ff7a1a}
-main{flex:1;min-height:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none}
+main{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}canvas{display:block;touch-action:none;aspect-ratio:16/9;width:min(100%,calc((100dvh - 104px)*1.7778));height:auto;max-height:100%}
 button{font-family:inherit;font-size:12.5px;position:relative;background:linear-gradient(180deg,#ffffff,#ffeef7);color:#3a2b4f;border:2.5px solid #3a2b4f;border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;overflow:hidden;box-shadow:0 4px 0 #3a2b4f;transition:transform .06s,box-shadow .06s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #3a2b4f}
 button.on{background:linear-gradient(180deg,#ffe45c,#ffb52e);outline:3px solid #ff7a1a}
@@ -20,7 +20,21 @@ button:disabled{opacity:.45}
 #over h1{font-size:44px;margin:0;color:#fff;-webkit-text-stroke:2px #3a2b4f;text-shadow:0 4px 0 #3a2b4f,0 8px 18px #3a2b4f55;letter-spacing:1px}
 #over button{font-size:15px;padding:11px 20px}
 @media(max-width:900px),(max-height:600px){header{gap:3px;padding:3px;font-size:11px}header span{padding:2px 8px}footer{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:5px;padding:5px;flex:none;padding-bottom:calc(5px + env(safe-area-inset-bottom))}footer button{flex:none;font-size:12px;padding:10px 11px;touch-action:manipulation}#over h1{margin:0;font-size:28px}}
-</style></head><body>
+
+#rotate{display:none;position:fixed;inset:0;z-index:99;background:linear-gradient(180deg,#8fd8ff,#ffc7e3);color:#3a2b4f;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:20px;padding:24px}
+#rotate .ph{font-size:64px;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@media(orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+@media(orientation:landscape) and (max-height:500px){
+ header{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:4px;padding:3px calc(6px + env(safe-area-inset-right)) 3px calc(6px + env(safe-area-inset-left));font-size:11px;scrollbar-width:none}
+ header span{flex:none;padding:2px 8px}
+ footer{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:4px;padding:4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));scrollbar-width:none}
+ footer button{flex:none;font-size:11.5px;padding:7px 9px;touch-action:manipulation}
+ canvas{width:min(100%,calc((100dvh - 76px)*1.7778))}
+ #over h1{font-size:26px;margin:0}#over{gap:6px}#over button{padding:8px 14px;font-size:13px}
+ #heroPanel{max-width:240px;padding:7px 9px;font-size:11px}
+}
+</style></head><body><div id="rotate"><div class="ph">📱</div><div>가로로 돌려주세요</div><small>이 게임은 가로 화면에서 플레이해요</small></div>
 <header><span>광물 <b id="gold"></b></span><span>천안구성초등학교 HP <b id="hp"></b></span><span>웨이브 <b id="wave"></b></span><span>점수 <b id="score"></b></span><span>최고 <b id="best"></b></span></header>
 <main><canvas id="c" width="1280" height="720"></canvas><div id="side"></div><div id="heroPanel"></div>
 <div id="over"><small>핸드폰은 가로로 돌려서 하세요 · 아래 버튼은 옆으로 밀면 더 나옵니다</small><h1 id="title">GALACTIC DEFENSE</h1><div>난이도를 고르세요</div><div><button data-d="normal">일반</button> <button data-d="veteran">베테랑 (기본)</button> <button data-d="nightmare">악몽</button></div><button id="load">이어하기</button></div></main>
